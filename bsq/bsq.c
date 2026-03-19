@@ -7,6 +7,9 @@ int loadElements(FILE* file, t_elements* elements)
 	
 	if (ret != 4)
 		return(-1);
+
+	fscanf(file, "%*[^\n]");
+	fscanf(file, "%*c");
 	
 	if(elements->n_lines <= 0)
 		return(-1);
@@ -58,7 +61,8 @@ int loadMap(FILE * file, t_map* map, t_elements* elements)
 {
 	map->height = elements->n_lines;
 	map->grid = (char**)malloc((map->height + 1) * sizeof(char*));
-	map->grid[map->height] = NULL;
+	if (!map->grid)
+		return (-1);
 
 	for (int k = 0; k <= map->height; k++)
 		map->grid[k] = NULL;
@@ -69,7 +73,7 @@ int loadMap(FILE * file, t_map* map, t_elements* elements)
 	for(int i = 0; i < map->height; i++)
 	{
 		int read = getline(&line, &len, file);
-		if (read == -1 || line[read - 1] != '\n' || read <= 1)
+		if (read <= 1 || line[read - 1] != '\n')
 			return (free(line), free_map(map->grid), -1);
 		
 		read--;
@@ -87,7 +91,7 @@ int loadMap(FILE * file, t_map* map, t_elements* elements)
 		return (free(line), free_map(map->grid), -1);
 
 	free(line);
-	return(0);
+	return (0);
 }
 
 int find_min(int n1, int n2, int n3)
@@ -126,8 +130,6 @@ void find_bsq(t_map *map, t_square* square, t_elements* elements)
 				square->size = matrix[i][j];
 				square->i = i - matrix[i][j] + 1;
 				square->j = j - matrix[i][j] + 1;
-				if (square->i < 0) square->i = 0;
-				if (square->j < 0) square->j = 0;
 			}
 		}
 	}
@@ -171,5 +173,3 @@ int convert_file_pointer(char* name)
 	fclose(file);
 	return(ret);
 }
-
-
