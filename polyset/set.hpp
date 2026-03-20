@@ -6,8 +6,12 @@ class set
 {
 	private:
 		searchable_bag &_bag;
+		set();
+		set(const set&);
+		set& operator=(const set&);
 	public:
-		set(searchable_bag &bag) : _bag(bag) {};
+		set(searchable_bag &bag);
+		~set();
 
 		bool	has(int value) const;
 		void	insert(int value);
