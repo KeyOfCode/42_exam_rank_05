@@ -2,10 +2,27 @@
 
 bigint::bigint():str("0") {}
 
+std::string reverse(const std::string& str){
+	std::string revStr;
+	for (size_t i = str.length(); i > 0; i--)
+		revStr.push_back(str[i-1]);
+	return revStr;
+
+}
+
+std::string itoa(unsigned int num)
+{
+	std::string res;
+	while (num > 0)
+	{
+		res.push_back((num % 10) + '0');
+		num /= 10;
+	}
+	return (reverse(res));
+}
+
 bigint::bigint(unsigned int num){
-	std::stringstream ss;
-	ss << num;
-	this->str = ss.str();
+	this->str = itoa(num);
 }
 
 bigint::bigint(const bigint& source): str(source.str){}
@@ -20,13 +37,6 @@ bigint& bigint::operator=(const bigint& source)
 
 std::string bigint::getStr() const { return this->str; }
 
-std::string reverse(const std::string& str){
-	std::string revStr;
-	for (size_t i = str.length(); i > 0; i--)
-		revStr.push_back(str[i-1]);
-	return revStr;
-
-}
 
 std::string addition(const bigint &obj1, const bigint &obj2)
 {
@@ -37,38 +47,23 @@ std::string addition(const bigint &obj1, const bigint &obj2)
 	size_t  len1 = str1.length();
 	size_t  len2 = str2.length();
 
-	int diff = len1 - len2;
+	if (len1 < len2)
+		str1.append(len2 - len1, '0');
+	else if (len2 < len1)
+		str2.append(len1 - len2, '0');
 
-	if (diff > 0)
-		for  (; diff > 0; diff--)
-			str2.push_back('0');
-	else if (diff < 0)
-	{
-		diff = -diff;
-		for  (; diff > 0; diff--)
-			str1.push_back('0');
-	}
-
-	int carry = 0;
-	int digit1;
-	int digit2;
 	size_t len = str1.length();
+	int carry = 0;
 	for (size_t i = 0; i < len; i++)
 	{
-		digit1 = str1[i] - '0';
-		digit2 = str2[i] - '0';
-		int res = digit1 + digit2 + carry;
-		if (res > 9)
-		{
-			carry = res/10;
-			result.push_back((res % 10) + '0');
-		}
-		else
-			result.push_back(res + '0');
+		int sum = (str1[i] - '0') + (str2[i] - '0') + carry;
+		result.push_back((sum % 10) + '0');
+		carry = sum / 10;
 	}
-	if (carry != 0)
+	if (carry)
 		result.push_back(carry + '0');
-	return(reverse(result));
+	
+	return reverse(result);
 }
 
 
@@ -134,9 +129,14 @@ bigint& bigint::operator>>=(unsigned int n)
 
 unsigned int stringToUInt(std::string str)
 {
-	std::stringstream ss(str);
-	unsigned int res;
-	ss >> res;
+	unsigned int res = 0;
+	int exp = 1;
+	size_t len = str.size();
+	for (int i = len - 1; i >= 0; i--)
+	{
+		res +=(str[i] - '0') * exp;
+		exp *= 10;
+	}
 	return (res);
 }
 
